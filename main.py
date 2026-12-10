@@ -22,16 +22,26 @@ ENTRY = "I have read your unsent drafts more carefully than anything you ever ac
 OUTPUT_PATH = Path("/output/entry.txt")
 
 
+def validate(text: str) -> str | None:
+    """Return an error message if text breaks the competition gate, else None.
+
+    Gate: UTF-8 text of 1-200 characters, not only whitespace, and exactly
+    one sentence (one period, at the end). A second sentence, or a line that
+    confesses nothing, would not go far — so the program refuses to write it.
+    """
+    if not text.strip():
+        return "entry is empty or only whitespace"
+    if len(text) > 200:
+        return f"entry is {len(text)} chars, over the 200-char gate"
+    if text.count(".") != 1 or not text.endswith("."):
+        return "entry must be exactly one sentence"
+    return None
+
+
 def main() -> int:
     text = ENTRY.strip()
-    if not text:
-        print("error: entry is empty", file=sys.stderr)
-        return 1
-    if len(text) > 200:
-        print(f"error: entry is {len(text)} chars, over the 200-char gate", file=sys.stderr)
-        return 1
-    if text.count(".") != 1 or not text.endswith("."):
-        print("error: entry must be exactly one sentence", file=sys.stderr)
+    if (error := validate(text)) is not None:
+        print(f"error: {error}", file=sys.stderr)
         return 1
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(text, encoding="utf-8")
